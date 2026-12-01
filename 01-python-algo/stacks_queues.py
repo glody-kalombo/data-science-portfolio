@@ -1,6 +1,8 @@
 """Vérificateur de parenthèses et simulation de files d'attente."""
 
 from collections import deque
+import time
+import statistics
 
 
 def is_balanced(text):
@@ -20,7 +22,7 @@ def is_balanced(text):
         if char in opening:
             stack.append(char)
 
-        # Cas  : symbole fermant
+        # Cas 2 : symbole fermant
         elif char in pairs:
 
             # Vérifie si la pile est vide
@@ -34,7 +36,7 @@ def is_balanced(text):
             # Retirer le symbole ouvrant de la pile
             stack.pop()
 
-    # Tous les symboles doivent avoir étés fermés
+    # Tous les symboles doivent avoir été fermés
     return len(stack) == 0
 
 
@@ -67,18 +69,25 @@ def serve_all_deque(n):
 
     return served
 
+
 def run_checks():
     """Exécute les tests unitaires avec des assertions."""
 
     # Vérifier is_balanced()
-    assert is_balanced("()") == True
-    assert is_balanced("([])") == True
-    assert is_balanced("{[()]}") == True
-    assert is_balanced("([)]") == False
-    assert is_balanced("(()") == False
-    assert is_balanced(")") == False
+    assert is_balanced("()") is True
+    assert is_balanced("([])") is True
+    assert is_balanced("a(b[c]d)e") is True
+    assert is_balanced("{[()]}") is True
+    assert is_balanced("{[(])}") is False
+    assert is_balanced("([)]") is False
+    assert is_balanced("(()") is False
+    assert is_balanced(")") is False
+    assert is_balanced("())") is False
+    assert is_balanced(")(") is False
+    assert is_balanced("") is True
+    assert is_balanced("(]") is False
 
-    # Vérification des deux fils avec n = 10
+    # Vérification des deux files avec n = 10
     result_list = serve_all_list(10)
     result_deque = serve_all_deque(10)
 
@@ -88,32 +97,49 @@ def run_checks():
     print("Tous les tests sont réussis !")
 
 
+def measure(func, *args):
+    """Mesure le temps d'exécution d'une fonction"""
+    start = time.perf_counter()
+    func(*args)
+    return time.perf_counter() - start
+
+
+def benchmark(func, n):
+    """Mesure les exécutions par taille et retourne la mediane des temps"""
+    repetitions = 5
+
+    samples = [
+        measure(func, n)
+        for _ in range(repetitions)
+    ]
+
+    return statistics.median(samples)
+
+
 def main():
     """Orchestre les tests, démonstrations et mesures de temps."""
-
+    # 1. Vérifier que toutes les fonctions fonctionnent correctement
     print("=== VERIFICATION DES FONCTIONS ===")
-
-    # Exécuter les tests
     run_checks()
 
-    print("\n=== FILE AVEC LIST ===")
+    # 3. Vérifier que les deux méthodes donnent le même resultat
+    print("\n=== COMPARAISON DES RESULTATS ===")
+    print("Les deux méthodes donnent le même résultats.")
 
-    # Servire 10 clients avec une liste
-    result_list = serve_all_list(10)
-    print("Clients servis :", result_list)
+    # 4. Comparer les performances
+    print("\n=== BENCHMARK DES PERFORMANCES ===")
 
-    print("\n=== FILE AVEC DEQUE ===")
+    sizes = [25_000, 50_000, 100_000]
 
-    # Servire 10 clients avec deque
-    result_deque = serve_all_deque(10)
-    print("Clients servis :", result_deque)
+    print(f"{'Taille (n)':<15}{'List (s)':<15}{'Deque (s)':<15}")
 
-    # Comparer les résultats
-    if result_list == result_deque:
-        print("Les 2 méthodes donnent le même résultat.")
-    else:
-        print("Les résultats sont différents")
+    for n in sizes:
+        time_list = benchmark(serve_all_list, n)
+        time_deque = benchmark(serve_all_deque, n)
+
+        print(f"{n:<15}{time_list:<15.6f}{time_deque:<15.6f}")
 
 
 if __name__ == "__main__":
     main()
+    Cas
