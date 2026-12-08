@@ -122,11 +122,7 @@ def main():
     print("=== VERIFICATION DES FONCTIONS ===")
     run_checks()
 
-    # 3. Vérifier que les deux méthodes donnent le même resultat
-    print("\n=== COMPARAISON DES RESULTATS ===")
-    print("Les deux méthodes donnent le même résultats.")
-
-    # 4. Comparer les performances
+    # 2. Comparer les performances
     print("\n=== BENCHMARK DES PERFORMANCES ===")
 
     sizes = [25_000, 50_000, 100_000]
