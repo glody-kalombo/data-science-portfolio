@@ -1,4 +1,4 @@
-"""Rapports de ventes comparé; mémoire occupée par liste vs générateur"""
+"""Rapports ventes comparés, mémoire occupée par liste vs générateur"""
 
 import sys
 
@@ -16,25 +16,24 @@ SALES = [
 
 def revenues(sales):
     """Retourne une liste des chiffres d'affaires de chaque vente"""
-    return [price * quantity for product, category, price, quantity in sales]
+    return [
+        price * quantity
+        for _, _, price, quantity in sales]
 
 
 def sold_products(sales):
     """Retourne les noms des produits dont la quantité est > 0"""
     return [
         product
-        for product, _, _,
-    quantity in sales
+        for product, _, _, quantity in sales
         if quantity > 0]
 
 
 def revenue_by_product(sales):
     """Retourne un dictionnaire de produit - chiffre d'affaire"""
     return {
-        product :
-        price * quantity
-        for product, _, price,
-    quantity in sales}
+        product: price * quantity
+        for product, _, price, quantity in sales}
 
 
 def categories(sales):
@@ -45,15 +44,15 @@ def categories(sales):
 
 
 def big_sales(sales, threshold):
-    """Retourne les ventes dont (price*quantite) > threshold"""
-    for vente in sales:
-        product, category, price, quantity = vente
+    """Retourne les ventes dont (price*quantity) > threshold"""
+    for sale in sales:
+        _, _, price, quantity = sale
         if price * quantity > threshold:
-            yield vente
+            yield sale
 
 
-def total(amounts):
-    """Retourne la somme de tous les montants"""
+def total(*amounts):
+    """Retourne une somme de tous les montants"""
     result = 0
 
     for amount in amounts:
@@ -72,22 +71,27 @@ def run_checks():
     """Exécute les tests unitaires des fonctions avec les asserts"""
 
     # 1. revenues()
-    assert revenues(SALES) == [75.0,
-                               125.0,
-                               360.0,380.0,
-                               240.0,
-                               0.0,
-                               100.0,
-                               0.0]
+    assert revenues(SALES) == [
+        75.0,
+        125.0,
+        360.0,
+        380.0,
+        240.0,
+        0.0,
+        100.0,
+        0.0
+    ]
     assert revenues([]) == []
 
     # 2. sold_products()
-    assert sold_products(SALES) == ["clavier",
-                                    "souris",
-                                    "écran",
-                                    "chaise",
-                                    "bureau",
-                                    "cahier"]
+    assert sold_products(SALES) == [
+        "clavier",
+        "souris",
+        "écran",
+        "chaise",
+        "bureau",
+        "cahier"
+    ]
     assert sold_products([]) == []
 
     # 3. revenue_by_product()
