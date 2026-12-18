@@ -1,4 +1,4 @@
-"""Afficher les rapport de ventes compare la mémoire occupée par un liste et par un générateur"""
+"""Rapports de ventes comparé; mémoire occupée par liste vs générateur"""
 
 import sys
 
@@ -13,36 +13,47 @@ SALES = [
     ("stylo", "papeterie", 1.2, 0),
 ]
 
+
 def revenues(sales):
     """Retourne une liste des chiffres d'affaires de chaque vente"""
-    return [prix * quantite for produit, categorie, prix, quantite in sales]
+    return [price * quantity for product, category, price, quantity in sales]
 
 
 def sold_products(sales):
     """Retourne les noms des produits dont la quantité est > 0"""
-    return [produit for produit, categorie, prix, quantite in sales if quantite > 0]
+    return [
+        product
+        for product, _, _,
+    quantity in sales
+        if quantity > 0]
 
 
 def revenue_by_product(sales):
     """Retourne un dictionnaire de produit - chiffre d'affaire"""
-    return {produit: prix * quantite for produit, categorie, prix, quantite in sales}
+    return {
+        product :
+        price * quantity
+        for product, _, price,
+    quantity in sales}
 
 
 def categories(sales):
     """Retourne un ensemble des catégories sans doublons"""
-    return {categorie for produit, categorie, prix, quantite in sales}
+    return {
+        category
+        for _, category, _, _ in sales}
 
 
 def big_sales(sales, threshold):
-    """Retourne les ventes dont (prix*quantite) > threshold"""
+    """Retourne les ventes dont (price*quantite) > threshold"""
     for vente in sales:
-        produit, categorie, prix, quantite = vente
-        if prix * quantite > threshold:
+        product, category, price, quantity = vente
+        if price * quantity > threshold:
             yield vente
 
 
-def total(*amounts):
-    """Retourne une somme de tous les montants"""
+def total(amounts):
+    """Retourne la somme de tous les montants"""
     result = 0
 
     for amount in amounts:
@@ -61,11 +72,22 @@ def run_checks():
     """Exécute les tests unitaires des fonctions avec les asserts"""
 
     # 1. revenues()
-    assert revenues(SALES) == [75.0, 125.0, 360.0,380.0, 240.0, 0.0, 100.0, 0.0]
+    assert revenues(SALES) == [75.0,
+                               125.0,
+                               360.0,380.0,
+                               240.0,
+                               0.0,
+                               100.0,
+                               0.0]
     assert revenues([]) == []
 
     # 2. sold_products()
-    assert sold_products(SALES) == ["clavier", "souris", "écran", "chaise", "bureau","cahier"]
+    assert sold_products(SALES) == ["clavier",
+                                    "souris",
+                                    "écran",
+                                    "chaise",
+                                    "bureau",
+                                    "cahier"]
     assert sold_products([]) == []
 
     # 3. revenue_by_product()
@@ -110,7 +132,7 @@ def run_checks():
     assert format_amount(12.5) == "12.50 €"
     assert format_amount(12.5, currency= "$") == "12.50 $"
 
-    print("Tous les tests sont réusis !")
+    print("Tous les tests sont réussis !")
 
 
 def main():
@@ -132,23 +154,23 @@ def main():
     # Chiffre d'affaires par produit
     print("\n--- CA PAR PRODUIT ---")
 
-    for produit, ca in revenue_by_product(SALES).items():
-        print(f"{produit:<15} : {format_amount(ca)}")
+    for product, ca in revenue_by_product(SALES).items():
+        print(f"{product:<15} : {format_amount(ca)}")
 
     # Categories
     print("\n--- CATEGORIES ---")
 
-    for categorie in sorted(categories(SALES)):
-        print(f"- {categorie}")
+    for category in sorted(categories(SALES)):
+        print(f"- {category}")
 
     # Grosses ventes
-    print("\n--- VENTES SUPERIEURS A 100 € ---")
+    print("\n--- VENTES SUPÉRIEURS A 100 € ---")
 
-    for produit, categorie, prix, quantite in big_sales(SALES, 100):
-        ca = prix * quantite
-        print(f"{produit:<15} : {format_amount(ca)}")
+    for product, category, price, quantity in big_sales(SALES, 100):
+        ca = price * quantity
+        print(f"{product:<15} : {format_amount(ca)}")
 
-    # 3. Comparaison de la memoire 
+    # 3. Comparaison de la memoire
     print("\n" + "=" * 65)
     print("             COMPARAISON DE LA MEMOIRE")
     print("=" * 65)
