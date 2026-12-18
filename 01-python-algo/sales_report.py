@@ -1,4 +1,4 @@
-"""Rapports de ventes comparés, mémoire occupée par liste vs par un générateur"""
+"""Rapports ventes comparés, mémoire occupée par liste vs générateur"""
 
 import sys
 
